@@ -8,14 +8,33 @@
 import SwiftUI
 
 struct ContentView: View {
+    @State private var showSettings = false
+
     var body: some View {
-        VStack {
-            Image(systemName: "house")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("You're connected!")
+        NavigationStack {
+            TabView {
+                Tab("Home", systemImage: "house.fill") {
+                    HomeView()
+                        
+                }
+            }
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Button {
+                            showSettings = true
+                        } label: {
+                            Label("Settings", systemImage: "gear")
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                    }
+                }
+            }
+            .sheet(isPresented: $showSettings) {
+                SettingsView()
+            }
         }
-        .padding()
     }
 }
 
