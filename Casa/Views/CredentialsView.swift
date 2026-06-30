@@ -8,13 +8,14 @@
 import SwiftUI
 
 struct CredentialsView: View {
-    var onAuthenticated: () -> Void
+    @Environment(HAClient.self) private var haClient
 
     @State private var url: String = ""
     @State private var token: String = ""
     @State private var showError: Bool = false
     @State private var isConnecting: Bool = false
-    
+    @State private var showForgetConfirmation: Bool = false
+
     var body: some View {
         Form {
             Section("Home Assistant Instance") {
@@ -39,13 +40,9 @@ struct CredentialsView: View {
                 isConnecting = true
                 showError = false
                 Task {
-                    let success = await HomeAssistantAPI.connect(url: url, token: token)
+                    let success = await haClient.login(url: url, token: token)
                     isConnecting = false
-                    if success {
-                        KeychainHelper.save(url, for: "url")
-                        KeychainHelper.save(token, for: "token")
-                        onAuthenticated()
-                    } else {
+                    if !success {
                         showError = true
                     }
                 }
@@ -57,10 +54,32 @@ struct CredentialsView: View {
                 }
             }
             .disabled(url.isEmpty || token.isEmpty || isConnecting)
+
+            if haClient.isAuthenticated {
+                Section {
+                    Button("Forget Credentials", role: .destructive) {
+                        showForgetConfirmation = true
+                    }
+                    .confirmationDialog(
+                        "Are you sure you want to forget your credentials?",
+                        isPresented: $showForgetConfirmation,
+                        titleVisibility: .visible
+                    ) {
+                        Button("Forget Credentials", role: .destructive) {
+                            haClient.logout()
+                        }
+                    }
+                }
+            }
+        }
+        .onAppear {
+            url = KeychainHelper.read(for: "url") ?? ""
+            token = KeychainHelper.read(for: "token") ?? ""
         }
     }
 }
 
 #Preview {
-    CredentialsView(onAuthenticated: {})
+    CredentialsView()
+        .environment(HAClient())
 }

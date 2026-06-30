@@ -9,23 +9,16 @@ import SwiftUI
 
 @main
 struct CasaApp: App {
-    @State private var isAuthenticated = false
+    @State private var haClient = HAClient()
 
     var body: some Scene {
         WindowGroup {
-            if isAuthenticated {
+            if haClient.isAuthenticated {
                 ContentView()
             } else {
-                CredentialsView(onAuthenticated: {
-                    isAuthenticated = true
-                })
+                CredentialsView()
             }
         }
-    }
-
-    init() {
-        let hasCredentials = KeychainHelper.read(for: "url") != nil
-            && KeychainHelper.read(for: "token") != nil
-        _isAuthenticated = State(initialValue: hasCredentials)
+        .environment(haClient)
     }
 }

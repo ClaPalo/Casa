@@ -11,7 +11,12 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             List {
-                Text("Settings go here")
+                NavigationLink {
+                    CredentialsView()
+                        .navigationTitle("Server Connection")
+                } label: {
+                    Label("Server Connection", systemImage: "server.rack")
+                }
             }
             .navigationTitle("Settings")
             .toolbar {
@@ -27,4 +32,5 @@ struct SettingsView: View {
 
 #Preview {
     SettingsView()
+        .environment(HAClient())
 }
