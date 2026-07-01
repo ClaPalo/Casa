@@ -81,5 +81,5 @@ struct CredentialsView: View {
 
 #Preview {
     CredentialsView()
-        .environment(HAClient())
+        .environment(HAClient.preview)
 }

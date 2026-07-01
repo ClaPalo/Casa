@@ -32,5 +32,5 @@ struct SettingsView: View {
 
 #Preview {
     SettingsView()
-        .environment(HAClient())
+        .environment(HAClient.preview)
 }

@@ -8,7 +8,9 @@
 import SwiftUI
 
 struct ContentView: View {
+    @Environment(HAClient.self) private var haClient
     @State private var showSettings = false
+    @State private var showAdd = false
 
     var body: some View {
         NavigationStack {
@@ -18,8 +20,20 @@ struct ContentView: View {
                         
                 }
             }
+            .task { await haClient.fetchEntities() }
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Menu {
+                        Button {
+                            showAdd = true
+                        } label: {
+                            Label("Add Accessory", systemImage: "lightbulb")
+                        }
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                    .buttonStyle(.bordered)
+                    .buttonBorderShape(.circle)
                     Menu {
                         Button {
                             showSettings = true
@@ -29,10 +43,17 @@ struct ContentView: View {
                     } label: {
                         Image(systemName: "ellipsis.circle")
                     }
+                    .buttonStyle(.bordered)
+                    .buttonBorderShape(.circle)
                 }
+            }
+            .sheet(isPresented: $showAdd) {
+                AddAccessoryView()
+                    .environment(haClient)
             }
             .sheet(isPresented: $showSettings) {
                 SettingsView()
+                    .environment(haClient)
             }
         }
     }
@@ -40,5 +61,5 @@ struct ContentView: View {
 
 #Preview {
     ContentView()
-        .environment(HAClient())
+        .environment(HAClient.preview)
 }
