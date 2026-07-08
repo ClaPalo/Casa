@@ -99,4 +99,8 @@ class DashboardStore {
             persists: false
         )
     }
+
+    static var previewEmpty: DashboardStore {
+        DashboardStore(dashboard: .default, persists: false)
+    }
 }

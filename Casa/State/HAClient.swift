@@ -15,6 +15,8 @@ class HAClient {
         }
     }
     var isLoading = false
+    /// User-visible message for the last failed action (e.g. toggle).
+    var lastActionError: String?
     private(set) var entitiesByDomain: [String: [HAEntity]] = [:]
     private(set) var entitiesById: [String: HAEntity] = [:]
 
@@ -77,6 +79,7 @@ class HAClient {
         let previous = entity(id: entityId)?.state
         let next = (previous == "on") ? "off" : "on"
         applyOptimisticState(entityId: entityId, state: next)
+        lastActionError = nil
 
         do {
             try await callService(domain: "light", service: "toggle", entityId: entityId)
@@ -85,6 +88,7 @@ class HAClient {
             if let previous {
                 applyOptimisticState(entityId: entityId, state: previous)
             }
+            lastActionError = "Could not toggle light. Check your connection."
             print("Failed to toggle light \(entityId): \(error)")
         }
     }

@@ -30,9 +30,12 @@ struct AccessoryCard<Content: View>: View {
                 Text(title)
                     .font(.subheadline)
                     .foregroundStyle(.primary)
+                    .lineLimit(1)
+                    .frame(width: size.width)
             }
         }
         .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
     }
 }
 

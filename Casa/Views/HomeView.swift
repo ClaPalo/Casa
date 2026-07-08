@@ -75,8 +75,20 @@ struct HomeView: View {
     }
 }
 
-#Preview {
+#Preview("Empty") {
     HomeView()
+        .environment(DashboardStore.previewEmpty)
+        .environment(HAClient.preview)
+}
+
+#Preview("With cards") {
+    HomeView()
+        .environment(DashboardStore.preview)
+        .environment(HAClient.preview)
+}
+
+#Preview("Editing") {
+    HomeView(isEditing: true)
         .environment(DashboardStore.preview)
         .environment(HAClient.preview)
 }

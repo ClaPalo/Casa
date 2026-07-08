@@ -41,6 +41,19 @@ struct ContentView: View {
                 }
             }
             .task { await haClient.fetchEntities() }
+            .alert(
+                "Action Failed",
+                isPresented: Binding(
+                    get: { haClient.lastActionError != nil },
+                    set: { if !$0 { haClient.lastActionError = nil } }
+                )
+            ) {
+                Button("OK", role: .cancel) {
+                    haClient.lastActionError = nil
+                }
+            } message: {
+                Text(haClient.lastActionError ?? "")
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button(isEditing ? "Done" : "Edit") {
