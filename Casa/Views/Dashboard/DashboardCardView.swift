@@ -5,8 +5,7 @@
 
 import SwiftUI
 
-/// Renders a dashboard card by kind. Phase 2 uses catalog-style previews;
-/// Phase 5 swaps lights to live controls.
+/// Renders a dashboard card by kind.
 struct DashboardCardView: View {
     let card: DashboardCard
     var isEditing: Bool = false
@@ -15,6 +14,7 @@ struct DashboardCardView: View {
     var body: some View {
         ZStack(alignment: .topTrailing) {
             cardContent
+                .allowsHitTesting(!isEditing)
 
             if isEditing, let onDelete {
                 Button(role: .destructive, action: onDelete) {
@@ -24,6 +24,7 @@ struct DashboardCardView: View {
                         .font(.title3)
                 }
                 .offset(x: 6, y: -6)
+                .accessibilityLabel("Remove card")
             }
         }
     }
@@ -32,16 +33,20 @@ struct DashboardCardView: View {
     private var cardContent: some View {
         switch card.kind {
         case .light:
-            // Phase 2: static preview; Phase 5: LiveLightCard
-            LightCard(size: card.size, action: {})
+            LiveLightCard(card: card)
         }
     }
 }
 
 #Preview {
     HStack {
-        DashboardCardView(card: DashboardCard(kind: .light, size: .small, entityId: "light.a"))
-        DashboardCardView(card: DashboardCard(kind: .light, size: .medium, entityId: "light.b"), isEditing: true, onDelete: {})
+        DashboardCardView(card: DashboardCard(kind: .light, size: .small, entityId: "light.living_room"))
+        DashboardCardView(
+            card: DashboardCard(kind: .light, size: .medium, entityId: "light.bedroom"),
+            isEditing: true,
+            onDelete: {}
+        )
     }
     .padding()
+    .environment(HAClient.preview)
 }

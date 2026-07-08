@@ -12,12 +12,22 @@ struct HomeAssistantAPI {
         return decoder
     }()
 
-    private static func request(url: String, token: String, path: String) throws -> URLRequest {
+    private static let encoder: JSONEncoder = {
+        JSONEncoder()
+    }()
+
+    private static func request(
+        url: String,
+        token: String,
+        path: String,
+        method: String = "GET"
+    ) throws -> URLRequest {
         let base = url.trimmingCharacters(in: .init(charactersIn: "/"))
         guard let apiURL = URL(string: base + path) else {
             throw URLError(.badURL)
         }
         var request = URLRequest(url: apiURL)
+        request.httpMethod = method
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         return request
     }
@@ -36,5 +46,27 @@ struct HomeAssistantAPI {
         let req = try request(url: url, token: token, path: "/api/states")
         let (data, _) = try await URLSession.shared.data(for: req)
         return try decoder.decode([HAEntity].self, from: data)
+    }
+
+    /// POST /api/services/{domain}/{service}
+    static func callService(
+        url: String,
+        token: String,
+        domain: String,
+        service: String,
+        data: [String: AnyCodable]
+    ) async throws {
+        var req = try request(
+            url: url,
+            token: token,
+            path: "/api/services/\(domain)/\(service)",
+            method: "POST"
+        )
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.httpBody = try encoder.encode(data)
+        let (_, response) = try await URLSession.shared.data(for: req)
+        guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
+            throw URLError(.badServerResponse)
+        }
     }
 }

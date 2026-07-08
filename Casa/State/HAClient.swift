@@ -11,14 +11,20 @@ class HAClient {
     var entities: [HAEntity] = [] {
         didSet {
             entitiesByDomain = Dictionary(grouping: entities, by: \.domain)
+            entitiesById = Dictionary(uniqueKeysWithValues: entities.map { ($0.entityId, $0) })
         }
     }
     var isLoading = false
     private(set) var entitiesByDomain: [String: [HAEntity]] = [:]
+    private(set) var entitiesById: [String: HAEntity] = [:]
 
     init() {
         isAuthenticated = KeychainHelper.read(for: "url") != nil
             && KeychainHelper.read(for: "token") != nil
+    }
+
+    func entity(id: String) -> HAEntity? {
+        entitiesById[id]
     }
 
     func fetchEntities() async {
@@ -50,6 +56,45 @@ class HAClient {
         KeychainHelper.delete(for: "token")
         isAuthenticated = false
     }
+
+    // MARK: - Services
+
+    func callService(domain: String, service: String, entityId: String) async throws {
+        guard let url = KeychainHelper.read(for: "url"),
+              let token = KeychainHelper.read(for: "token") else {
+            throw URLError(.userAuthenticationRequired)
+        }
+        try await HomeAssistantAPI.callService(
+            url: url,
+            token: token,
+            domain: domain,
+            service: service,
+            data: ["entity_id": AnyCodable(entityId)]
+        )
+    }
+
+    func toggleLight(entityId: String) async {
+        let previous = entity(id: entityId)?.state
+        let next = (previous == "on") ? "off" : "on"
+        applyOptimisticState(entityId: entityId, state: next)
+
+        do {
+            try await callService(domain: "light", service: "toggle", entityId: entityId)
+            Task { await fetchEntities() }
+        } catch {
+            if let previous {
+                applyOptimisticState(entityId: entityId, state: previous)
+            }
+            print("Failed to toggle light \(entityId): \(error)")
+        }
+    }
+
+    func applyOptimisticState(entityId: String, state: String) {
+        guard let index = entities.firstIndex(where: { $0.entityId == entityId }) else { return }
+        entities[index].state = state
+    }
+
+    // MARK: - Preview
 
     static var preview: HAClient {
         let client = HAClient()
