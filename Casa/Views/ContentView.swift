@@ -9,15 +9,19 @@ import SwiftUI
 
 struct ContentView: View {
     @Environment(HAClient.self) private var haClient
+    @Environment(DashboardStore.self) private var dashboardStore
     @State private var showSettings = false
     @State private var showAdd = false
+    @State private var addSectionId: UUID?
 
     var body: some View {
         NavigationStack {
             TabView {
                 Tab("Home", systemImage: "house.fill") {
-                    HomeView()
-                        
+                    HomeView(onAddCard: { sectionId in
+                        addSectionId = sectionId
+                        showAdd = true
+                    })
                 }
             }
             .task { await haClient.fetchEntities() }
@@ -25,6 +29,7 @@ struct ContentView: View {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Menu {
                         Button {
+                            addSectionId = nil
                             showAdd = true
                         } label: {
                             Label("Add Accessory", systemImage: "lightbulb")
@@ -47,9 +52,10 @@ struct ContentView: View {
                     .buttonBorderShape(.circle)
                 }
             }
-            .sheet(isPresented: $showAdd) {
-                AddAccessoryView()
+            .sheet(isPresented: $showAdd, onDismiss: { addSectionId = nil }) {
+                AddAccessoryView(preselectedSectionId: addSectionId)
                     .environment(haClient)
+                    .environment(dashboardStore)
             }
             .sheet(isPresented: $showSettings) {
                 SettingsView()
@@ -62,4 +68,5 @@ struct ContentView: View {
 #Preview {
     ContentView()
         .environment(HAClient.preview)
+        .environment(DashboardStore.preview)
 }
