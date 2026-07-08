@@ -33,7 +33,8 @@ struct AccessoryCard<Content: View>: View {
                     Text(title)
                         .font(.subheadline)
                         .foregroundStyle(.primary)
-                        .lineLimit(1)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                         .frame(width: size.width)
                 }
             }

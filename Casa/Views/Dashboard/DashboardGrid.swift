@@ -41,7 +41,11 @@ struct DashboardFlowLayout: Layout {
         var maxX: CGFloat = 0
 
         for subview in subviews {
-            let size = subview.sizeThatFits(.unspecified)
+            // First pass: ideal width (card chrome width). Second: height with that
+            // width so multi-line titles wrap instead of staying single-line.
+            let ideal = subview.sizeThatFits(.unspecified)
+            let width = min(ideal.width, containerWidth)
+            let size = subview.sizeThatFits(ProposedViewSize(width: width, height: nil))
             let needed = size.width
 
             if x > 0 && x + needed > containerWidth {
@@ -72,15 +76,11 @@ struct DashboardGrid<Content: View>: View {
         DashboardFlowLayout(unit: 80, spacing: 12) {
             ForEach(cards) { card in
                 content(card)
-                    .frame(width: card.size.width, height: cardCellHeight(for: card.size), alignment: .top)
+                    // Width fixed to card size; height grows with multi-line titles.
+                    .frame(width: card.size.width, alignment: .top)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// Cell height includes title under the chrome (~22pt for subheadline + spacing).
-    private func cardCellHeight(for size: CardSize) -> CGFloat {
-        size.height + 30
     }
 }
 
