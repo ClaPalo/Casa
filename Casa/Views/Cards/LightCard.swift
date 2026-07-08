@@ -5,6 +5,8 @@
 
 import SwiftUI
 
+// MARK: - Presentation
+
 /// Shared light card chrome. Used by the add-flow catalog and by live dashboard cards.
 struct LightCard: View {
     let size: CardSize
@@ -39,7 +41,7 @@ struct LightCard: View {
 
     var body: some View {
         AccessoryCard(
-            title: isUnavailable ? "Unavailable" : title,
+            title: title,
             size: size,
             action: action
         ) {
@@ -66,20 +68,10 @@ struct LightCard: View {
                 .font(.largeTitle)
                 .foregroundStyle(color)
         case .large:
-            VStack {
-                Image(systemName: icon)
-                    .font(.largeTitle)
-                    .foregroundStyle(color)
-                Text(statusCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
+            Image(systemName: icon)
+                .font(.largeTitle)
+                .foregroundStyle(color)
         }
-    }
-
-    private var statusCaption: String {
-        if isUnavailable { return "—" }
-        return isOn ? "On" : "Off"
     }
 
     private var accessibilityLabel: String {
@@ -89,6 +81,51 @@ struct LightCard: View {
         return "\(title), \(isOn ? "on" : "off")"
     }
 }
+
+// MARK: - Live binding
+
+/// Binds a dashboard light card to live HA state and toggle actions.
+/// Presentation is delegated entirely to `LightCard`.
+struct LiveLightCard: View {
+    let card: DashboardCard
+    @Environment(HAClient.self) private var haClient
+    @State private var isToggling = false
+
+    private var entity: HAEntity? {
+        haClient.entity(id: card.entityId)
+    }
+
+    private var isUnavailable: Bool {
+        entity == nil
+    }
+
+    private var isOn: Bool {
+        entity?.isOn ?? false
+    }
+
+    private var title: String {
+        entity?.friendlyName ?? card.entityId
+    }
+
+    var body: some View {
+        LightCard(
+            size: card.size,
+            title: title,
+            isOn: isOn,
+            isUnavailable: isUnavailable
+        ) {
+            guard !isUnavailable, !isToggling else { return }
+            isToggling = true
+            Task {
+                await haClient.toggleLight(entityId: card.entityId)
+                isToggling = false
+            }
+        }
+        .disabled(isToggling)
+    }
+}
+
+// MARK: - Entity picker
 
 struct LightEntitySheet: View {
     let size: CardSize
@@ -133,6 +170,8 @@ struct LightEntitySheet: View {
     }
 }
 
+// MARK: - Previews
+
 #Preview("Catalog") {
     HStack {
         LightCard(size: .small) {}
@@ -149,4 +188,14 @@ struct LightEntitySheet: View {
         LightCard(size: .medium, title: "Missing", isOn: false, isUnavailable: true)
     }
     .padding()
+}
+
+#Preview("Live") {
+    HStack {
+        LiveLightCard(card: DashboardCard(kind: .light, size: .small, entityId: "light.living_room"))
+        LiveLightCard(card: DashboardCard(kind: .light, size: .medium, entityId: "light.bedroom"))
+        LiveLightCard(card: DashboardCard(kind: .light, size: .medium, entityId: "light.unavailable"))
+    }
+    .padding()
+    .environment(HAClient.preview)
 }
