@@ -10,12 +10,16 @@ import SwiftUI
 @Observable
 class DashboardStore {
     var dashboard: Dashboard {
-        didSet { save() }
+        didSet {
+            if persists { save() }
+        }
     }
 
     private let storageKey = "dashboard.v1"
+    private let persists: Bool
 
     init() {
+        persists = true
         if let data = UserDefaults.standard.data(forKey: storageKey),
            let decoded = try? JSONDecoder().decode(Dashboard.self, from: data),
            !decoded.sections.isEmpty {
@@ -24,6 +28,11 @@ class DashboardStore {
             dashboard = .default
             save()
         }
+    }
+
+    private init(dashboard: Dashboard, persists: Bool) {
+        self.persists = persists
+        self.dashboard = dashboard
     }
 
     // MARK: - Sections
@@ -76,16 +85,18 @@ class DashboardStore {
     // MARK: - Preview
 
     static var preview: DashboardStore {
-        let store = DashboardStore()
-        store.dashboard = Dashboard(sections: [
-            DashboardSection(title: "Living Room", cards: [
-                DashboardCard(kind: .light, size: .medium, entityId: "light.living_room"),
-                DashboardCard(kind: .light, size: .small, entityId: "light.bedroom"),
+        DashboardStore(
+            dashboard: Dashboard(sections: [
+                DashboardSection(title: "Living Room", cards: [
+                    DashboardCard(kind: .light, size: .medium, entityId: "light.living_room"),
+                    DashboardCard(kind: .light, size: .small, entityId: "light.bedroom"),
+                ]),
+                DashboardSection(title: "Kitchen", cards: [
+                    DashboardCard(kind: .light, size: .small, entityId: "light.kitchen"),
+                    DashboardCard(kind: .light, size: .large, entityId: "light.island"),
+                ]),
             ]),
-            DashboardSection(title: "Kitchen", cards: [
-                DashboardCard(kind: .light, size: .small, entityId: "light.kitchen"),
-            ]),
-        ])
-        return store
+            persists: false
+        )
     }
 }
