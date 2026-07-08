@@ -5,6 +5,8 @@
 
 import SwiftUI
 
+/// Binds a dashboard light card to live HA state and toggle actions.
+/// Presentation is delegated entirely to `LightCard`.
 struct LiveLightCard: View {
     let card: DashboardCard
     @Environment(HAClient.self) private var haClient
@@ -27,51 +29,20 @@ struct LiveLightCard: View {
     }
 
     var body: some View {
-        AccessoryCard(title: isUnavailable ? "Unavailable" : title, size: card.size) {
+        LightCard(
+            size: card.size,
+            title: title,
+            isOn: isOn,
+            isUnavailable: isUnavailable
+        ) {
             guard !isUnavailable, !isToggling else { return }
             isToggling = true
             Task {
                 await haClient.toggleLight(entityId: card.entityId)
                 isToggling = false
             }
-        } content: {
-            lightContent
-                .opacity(isUnavailable ? 0.35 : 1)
         }
-        .disabled(isUnavailable || isToggling)
-        .accessibilityLabel(accessibilityLabel)
-        .accessibilityAddTraits(isOn ? .isSelected : [])
-    }
-
-    @ViewBuilder
-    private var lightContent: some View {
-        let color: Color = isUnavailable ? .secondary : (isOn ? .yellow : .secondary)
-        switch card.size {
-        case .small:
-            Image(systemName: isOn ? "lightbulb.fill" : "lightbulb")
-                .font(.title2)
-                .foregroundStyle(color)
-        case .medium:
-            Image(systemName: isOn ? "lightbulb.fill" : "lightbulb")
-                .font(.largeTitle)
-                .foregroundStyle(color)
-        case .large:
-            VStack {
-                Image(systemName: isOn ? "lightbulb.fill" : "lightbulb")
-                    .font(.largeTitle)
-                    .foregroundStyle(color)
-                Text(isUnavailable ? "—" : (isOn ? "On" : "Off"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-        }
-    }
-
-    private var accessibilityLabel: String {
-        if isUnavailable {
-            return "\(title), unavailable"
-        }
-        return "\(title), \(isOn ? "on" : "off")"
+        .disabled(isToggling)
     }
 }
 
