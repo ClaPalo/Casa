@@ -10,12 +10,14 @@ struct AccessoryCard<Content: View>: View {
     let size: CardSize
     let action: () -> Void
     @ViewBuilder let content: () -> Content
+    let showTitle: Bool
 
-    init(title: String, size: CardSize = .medium, action: @escaping () -> Void, @ViewBuilder content: @escaping () -> Content) {
+    init(title: String, size: CardSize = .medium, action: @escaping () -> Void, showTitle: Bool = true, @ViewBuilder content: @escaping () -> Content) {
         self.title = title
         self.size = size
         self.action = action
         self.content = content
+        self.showTitle = showTitle
     }
 
     var body: some View {
@@ -27,11 +29,13 @@ struct AccessoryCard<Content: View>: View {
                     .overlay {
                         content()
                     }
-                Text(title)
-                    .font(.subheadline)
-                    .foregroundStyle(.primary)
-                    .lineLimit(1)
-                    .frame(width: size.width)
+                if showTitle {
+                    Text(title)
+                        .font(.subheadline)
+                        .foregroundStyle(.primary)
+                        .lineLimit(1)
+                        .frame(width: size.width)
+                }
             }
         }
         .buttonStyle(.plain)
@@ -41,6 +45,11 @@ struct AccessoryCard<Content: View>: View {
 
 #Preview {
     AccessoryCard(title: "Light", action: {}) {
+        Image(systemName: "lightbulb.fill")
+            .font(.largeTitle)
+            .foregroundStyle(.yellow)
+    }
+    AccessoryCard(title: "Light", action: {}, showTitle: false) {
         Image(systemName: "lightbulb.fill")
             .font(.largeTitle)
             .foregroundStyle(.yellow)

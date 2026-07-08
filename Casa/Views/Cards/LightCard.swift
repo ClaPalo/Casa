@@ -43,7 +43,8 @@ struct LightCard: View {
         AccessoryCard(
             title: title,
             size: size,
-            action: action
+            action: action,
+            showTitle: true,
         ) {
             lightContent
                 .opacity(isUnavailable ? 0.35 : 1)
