@@ -37,6 +37,7 @@ struct LightCard: View {
 struct LightEntitySheet: View {
     let size: CardSize
     let onDone: () -> Void
+    var onAdd: (String) -> Void = { _ in }
     @Environment(HAClient.self) private var haClient
 
     var body: some View {
@@ -50,12 +51,17 @@ struct LightEntitySheet: View {
                 }
 
                 Section {
-                    ForEach(haClient.entitiesByDomain[CardDomain.light.rawValue] ?? []) { entity in
-                        HStack {
-                            Text(entity.friendlyName)
-                            Spacer()
-                            Text(entity.state)
-                                .foregroundStyle(.secondary)
+                    ForEach(haClient.entitiesByDomain[CardKind.light.rawValue] ?? []) { entity in
+                        Button {
+                            onAdd(entity.entityId)
+                        } label: {
+                            HStack {
+                                Text(entity.friendlyName)
+                                    .foregroundStyle(.primary)
+                                Spacer()
+                                Text(entity.state)
+                                    .foregroundStyle(.secondary)
+                            }
                         }
                     }
                 }
@@ -77,6 +83,6 @@ struct LightEntitySheet: View {
             LightCard(size: .small) {}
             LightCard(size: .medium) {}
         }
-        LightEntitySheet(size: .medium) {}.environment(HAClient.preview)
+        LightEntitySheet(size: .medium, onDone: {}).environment(HAClient.preview)
     }
 }

@@ -10,6 +10,7 @@ import SwiftUI
 @main
 struct CasaApp: App {
     @State private var haClient = HAClient()
+    @State private var dashboardStore = DashboardStore()
 
     var body: some Scene {
         WindowGroup {
@@ -20,5 +21,6 @@ struct CasaApp: App {
             }
         }
         .environment(haClient)
+        .environment(dashboardStore)
     }
 }

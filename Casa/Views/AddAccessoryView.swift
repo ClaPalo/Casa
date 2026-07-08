@@ -10,15 +10,15 @@ import SwiftUI
 struct AddAccessoryView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(HAClient.self) private var haClient
-    @State private var selectedDomain: CardDomain?
+    @State private var selectedKind: CardKind?
 
     var body: some View {
         NavigationStack {
-            List(CardDomain.allCases) { domain in
+            List(CardKind.allCases) { kind in
                 Button {
-                    selectedDomain = domain
+                    selectedKind = kind
                 } label: {
-                    Label(domain.title, systemImage: domain.icon)
+                    Label(kind.title, systemImage: kind.icon)
                 }
             }
             .navigationTitle("Add Card")
@@ -29,9 +29,9 @@ struct AddAccessoryView: View {
                     }
                 }
             }
-            .sheet(item: $selectedDomain) { domain in
-                CardSizePickerSheet(domain: domain) {
-                    selectedDomain = nil
+            .sheet(item: $selectedKind) { kind in
+                CardSizePickerSheet(kind: kind) {
+                    selectedKind = nil
                 }
                 .environment(haClient)
             }
@@ -40,7 +40,7 @@ struct AddAccessoryView: View {
 }
 
 private struct CardSizePickerSheet: View {
-    let domain: CardDomain
+    let kind: CardKind
     let onDone: () -> Void
     @Environment(HAClient.self) private var haClient
     @State private var selectedSize: CardSize?
@@ -48,21 +48,21 @@ private struct CardSizePickerSheet: View {
     var body: some View {
         NavigationStack {
             TabView {
-                ForEach(domain.supportedSizes) { size in
-                    domain.cardView(size: size) {
+                ForEach(kind.supportedSizes) { size in
+                    kind.cardView(size: size) {
                         selectedSize = size
                     }
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .always))
-            .navigationTitle(domain.title)
+            .navigationTitle(kind.title)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done", action: onDone)
                 }
             }
             .sheet(item: $selectedSize) { size in
-                domain.entitySheet(size: size) {
+                kind.entitySheet(size: size) {
                     selectedSize = nil
                 }
                 .environment(haClient)
