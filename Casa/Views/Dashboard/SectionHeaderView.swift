@@ -13,7 +13,7 @@ struct SectionHeaderView: View {
     var onAddCard: (() -> Void)?
 
     var body: some View {
-        HStack {
+        HStack(spacing: 12) {
             Text(title)
                 .font(.title2.bold())
 
@@ -21,12 +21,16 @@ struct SectionHeaderView: View {
 
             if isEditing {
                 if let onRename {
-                    Button("Rename", action: onRename)
-                        .font(.subheadline)
+                    Button(action: onRename) {
+                        Image(systemName: "pencil")
+                    }
+                    .accessibilityLabel("Rename \(title)")
                 }
                 if let onDelete {
-                    Button("Delete", role: .destructive, action: onDelete)
-                        .font(.subheadline)
+                    Button(role: .destructive, action: onDelete) {
+                        Image(systemName: "trash")
+                    }
+                    .accessibilityLabel("Delete \(title)")
                 }
             } else if let onAddCard {
                 Button(action: onAddCard) {
@@ -40,7 +44,7 @@ struct SectionHeaderView: View {
 
 #Preview {
     VStack(spacing: 16) {
-        SectionHeaderView(title: "Living Room")
+        SectionHeaderView(title: "Living Room", onAddCard: {})
         SectionHeaderView(title: "Kitchen", isEditing: true, onRename: {}, onDelete: {})
     }
     .padding()
